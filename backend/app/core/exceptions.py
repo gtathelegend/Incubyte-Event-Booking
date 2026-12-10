@@ -8,3 +8,31 @@ class DuplicateEmailError(DomainError):
 
 class InvalidCredentialsError(DomainError):
     """Raised when login credentials are invalid."""
+
+
+class DuplicateEventCodeError(DomainError):
+    """Raised when an event_code already exists."""
+
+
+class EventNotFoundError(DomainError):
+    """Raised when an event cannot be found."""
+
+
+class InvalidSeatUpdateError(DomainError):
+    """Raised when total_seats is reduced below already occupied seats."""
+
+
+class EventHasBookingsError(DomainError):
+    """Raised when attempting to delete an event that has existing bookings."""
+
+
+class InvalidSearchRangeError(DomainError):
+    """Raised when search filter bounds (date or price) are inverted."""
+
+
+class InsufficientSeatsError(DomainError):
+    """Raised when requested tickets exceed available seats."""
+
+
+class EventAlreadyStartedError(DomainError):
+    """Raised when attempting to book an event that is not in the future."""
