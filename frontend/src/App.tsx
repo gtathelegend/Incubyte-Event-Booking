@@ -1,15 +1,35 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { AdminRoute, ProtectedRoute } from "./components/auth/ProtectedRoute";
+import { AppLayout } from "./components/layout/AppLayout";
+import { AuthProvider } from "./context/AuthContext";
+import { AdminPage } from "./features/admin/AdminPage";
+import { LoginPage } from "./features/auth/LoginPage";
+import { RegisterPage } from "./features/auth/RegisterPage";
+import { MyBookingsPage } from "./features/bookings/MyBookingsPage";
+import { EventsPage } from "./features/events/EventsPage";
+
 export function App() {
   return (
-    <main className="min-h-screen flex items-center justify-center p-6">
-      <div className="max-w-lg w-full rounded-xl bg-white p-8 shadow-sm border border-slate-200 text-center">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Event Ticket Booking System
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Workspace initialized. Ready for Phase 2 implementation.
-        </p>
-      </div>
-    </main>
+    <AuthProvider>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/events" element={<EventsPage />} />
+            <Route path="/bookings" element={<MyBookingsPage />} />
+          </Route>
+
+          <Route element={<AdminRoute />}>
+            <Route path="/admin" element={<AdminPage />} />
+          </Route>
+
+          <Route path="/" element={<Navigate to="/events" replace />} />
+          <Route path="*" element={<Navigate to="/events" replace />} />
+        </Route>
+      </Routes>
+    </AuthProvider>
   );
 }
 
