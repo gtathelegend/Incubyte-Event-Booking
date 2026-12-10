@@ -3,6 +3,9 @@ from datetime import UTC, datetime
 from decimal import Decimal
 
 from app.core.exceptions import (
+    BookingAlreadyCancelledError,
+    BookingForbiddenError,
+    BookingNotFoundError,
     EventAlreadyStartedError,
     EventNotFoundError,
     InsufficientSeatsError,
@@ -78,4 +81,60 @@ class BookingService:
             return event
         except Exception:
             self.event_repo.db.rollback()
+            raise
+
+    def list_user_bookings(
+        self,
+        *,
+        user_id: uuid.UUID,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> list[Booking]:
+        """Return paginated booking history for the given user."""
+        return self.booking_repo.list_by_user(
+            user_id=user_id,
+            limit=limit,
+            offset=offset,
+        )
+
+    def cancel_booking(
+        self,
+        *,
+        user_id: uuid.UUID | str,
+        booking_id: uuid.UUID | str,
+    ) -> Booking:
+        """Atomically cancel a confirmed booking before the event starts and restore seats."""
+        user_uuid = user_id if isinstance(user_id, uuid.UUID) else uuid.UUID(user_id)
+        booking_uuid = booking_id if isinstance(booking_id, uuid.UUID) else uuid.UUID(booking_id)
+
+        try:
+            booking = self.booking_repo.get_by_id_for_update(booking_uuid)
+            if booking is None:
+                raise BookingNotFoundError("Booking not found.")
+
+            if booking.user_id != user_uuid:
+                raise BookingForbiddenError("You are not authorized to cancel this booking.")
+
+            if booking.status != BookingStatus.CONFIRMED.value:
+                raise BookingAlreadyCancelledError("Booking is already cancelled.")
+
+            event = self.event_repo.get_by_id_for_update(booking.event_id)
+            if event is None:
+                raise EventNotFoundError("Event not found.")
+
+            now = datetime.now(UTC)
+            if event.event_datetime <= now:
+                raise EventAlreadyStartedError(
+                    "Cannot cancel a booking after the event has started."
+                )
+
+            booking.status = BookingStatus.CANCELLED.value
+            booking.cancelled_at = now
+            event.available_seats += booking.tickets
+
+            self.booking_repo.db.commit()
+            self.booking_repo.db.refresh(booking)
+            return booking
+        except Exception:
+            self.booking_repo.db.rollback()
             raise

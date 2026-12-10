@@ -35,4 +35,16 @@ class InsufficientSeatsError(DomainError):
 
 
 class EventAlreadyStartedError(DomainError):
-    """Raised when attempting to book an event that is not in the future."""
+    """Raised when attempting to book or cancel an event that is not in the future."""
+
+
+class BookingNotFoundError(DomainError):
+    """Raised when a booking cannot be found."""
+
+
+class BookingForbiddenError(DomainError):
+    """Raised when a user attempts to act on another user's booking."""
+
+
+class BookingAlreadyCancelledError(DomainError):
+    """Raised when attempting to cancel a booking that is already cancelled."""

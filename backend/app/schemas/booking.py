@@ -36,3 +36,23 @@ class BookingResponse(BaseModel):
     booked_at: datetime
     status: BookingStatus
     cancelled_at: datetime | None
+
+
+class BookingEventSummary(BaseModel):
+    """Event details embedded in booking history items."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    event_code: str
+    name: str
+    venue: str
+    category: str
+    event_datetime: datetime
+    ticket_price: Decimal
+
+
+class BookingHistoryResponse(BookingResponse):
+    """Booking history entry including associated event summary."""
+
+    event: BookingEventSummary
