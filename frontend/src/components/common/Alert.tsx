@@ -5,23 +5,23 @@ interface AlertProps {
 }
 
 const variantStyles: Record<AlertProps["variant"], string> = {
-  error: "border-rose-200 bg-rose-50 text-rose-800",
-  success: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  info: "border-indigo-200 bg-indigo-50 text-indigo-800",
+  error: "border-rose-300/80 bg-[#F0E4E6] text-[#5C1A2A]",
+  success: "border-emerald-300/80 bg-[#DFE9D4] text-[#1D4428]",
+  info: "border-amber-300/80 bg-[#F4EBC6] text-[#4A3B08]",
 };
 
 export function Alert({ variant, message, onDismiss }: AlertProps) {
   return (
     <div
       role={variant === "error" ? "alert" : "status"}
-      className={`flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${variantStyles[variant]}`}
+      className={`flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium ${variantStyles[variant]}`}
     >
       <span>{message}</span>
       {onDismiss && (
         <button
           type="button"
           onClick={onDismiss}
-          className="font-medium underline-offset-2 hover:underline focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded"
+          className="font-semibold underline-offset-2 hover:underline focus:outline-none focus:ring-2 focus:ring-[#0D0D0C] rounded"
           aria-label="Dismiss message"
         >
           Dismiss

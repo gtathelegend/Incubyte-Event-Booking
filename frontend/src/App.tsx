@@ -7,12 +7,14 @@ import { LoginPage } from "./features/auth/LoginPage";
 import { RegisterPage } from "./features/auth/RegisterPage";
 import { MyBookingsPage } from "./features/bookings/MyBookingsPage";
 import { EventsPage } from "./features/events/EventsPage";
+import { HomePage } from "./features/home/HomePage";
 
 export function App() {
   return (
     <AuthProvider>
       <Routes>
         <Route element={<AppLayout />}>
+          <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 
@@ -25,8 +27,7 @@ export function App() {
             <Route path="/admin" element={<AdminPage />} />
           </Route>
 
-          <Route path="/" element={<Navigate to="/events" replace />} />
-          <Route path="*" element={<Navigate to="/events" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
     </AuthProvider>

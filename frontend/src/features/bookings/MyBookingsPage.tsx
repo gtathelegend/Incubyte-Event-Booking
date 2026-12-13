@@ -58,13 +58,19 @@ export function MyBookingsPage() {
 
   return (
     <section className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          My Bookings
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Review your confirmed and cancelled ticket reservations.
-        </p>
+      <div className="relative overflow-hidden rounded-3xl border border-[#0D0D0C]/10 vela-grad-sage px-6 py-8 sm:px-10">
+        <div className="vela-grain pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="relative z-10">
+          <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#0D0D0C]/56">
+            Reservations
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-[#0D0D0C] sm:text-4xl">
+            My Bookings
+          </h1>
+          <p className="mt-1 text-sm text-[#0D0D0C]/65">
+            Review your confirmed and cancelled ticket reservations.
+          </p>
+        </div>
       </div>
 
       {successMessage && (
@@ -78,13 +84,13 @@ export function MyBookingsPage() {
       {error && <Alert variant="error" message={error} onDismiss={() => setError(null)} />}
 
       {isLoading ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-600">
+        <div className="rounded-2xl border border-[#0D0D0C]/10 bg-white/80 p-12 text-center text-sm text-[#0D0D0C]/60">
           Loading your bookings...
         </div>
       ) : bookings.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <p className="text-base font-medium text-slate-900">No bookings yet.</p>
-          <p className="mt-1 text-sm text-slate-500">
+        <div className="rounded-2xl border border-dashed border-[#0D0D0C]/20 bg-white/60 p-12 text-center">
+          <p className="text-base font-medium text-[#0D0D0C]">No bookings yet.</p>
+          <p className="mt-1 text-sm text-[#0D0D0C]/56">
             Explore upcoming events to reserve your first ticket.
           </p>
         </div>
@@ -98,31 +104,33 @@ export function MyBookingsPage() {
             return (
               <article
                 key={booking.id}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 rounded-2xl border border-[#0D0D0C]/10 bg-white/85 p-6 shadow-xs sm:flex-row sm:items-center"
               >
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
                         isConfirmed
-                          ? "bg-emerald-50 text-emerald-700"
-                          : "bg-slate-100 text-slate-600"
+                          ? "bg-[#DFE9D4] text-[#1D4428]"
+                          : "bg-[#0D0D0C]/8 text-[#0D0D0C]/60"
                       }`}
                     >
                       {booking.status}
                     </span>
-                    <span className="font-mono text-xs text-slate-500">
+                    <span className="font-mono text-xs text-[#0D0D0C]/50">
                       {booking.event.event_code}
                     </span>
                   </div>
 
-                  <h2 className="text-lg font-semibold text-slate-900">{booking.event.name}</h2>
+                  <h2 className="text-lg font-semibold tracking-tight text-[#0D0D0C]">
+                    {booking.event.name}
+                  </h2>
 
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-[#0D0D0C]/65">
                     {booking.event.venue} &middot; {formatDateTime(booking.event.event_datetime)}
                   </p>
 
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#0D0D0C]/50">
                     Booked on {formatDateTime(booking.booked_at)}
                     {booking.cancelled_at &&
                       ` · Cancelled on ${formatDateTime(booking.cancelled_at)}`}
@@ -131,10 +139,10 @@ export function MyBookingsPage() {
 
                 <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
                   <div className="text-left sm:text-right">
-                    <div className="text-sm font-medium text-slate-700">
+                    <div className="text-sm font-medium text-[#0D0D0C]/70">
                       {booking.tickets} {booking.tickets === 1 ? "ticket" : "tickets"}
                     </div>
-                    <div className="text-lg font-bold text-slate-900">
+                    <div className="text-lg font-semibold tracking-tight text-[#0D0D0C]">
                       {formatCurrency(booking.total_price)}
                     </div>
                   </div>
@@ -143,7 +151,7 @@ export function MyBookingsPage() {
                     <button
                       type="button"
                       onClick={() => setCancelTarget(booking)}
-                      className="rounded-lg border border-rose-300 bg-white px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                      className="rounded-[7px] border-[1.4px] border-rose-300 bg-white px-4 py-2 text-sm font-semibold text-rose-700 transition-colors hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-500"
                     >
                       Cancel booking
                     </button>

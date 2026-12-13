@@ -3,7 +3,7 @@ from datetime import timedelta
 import jwt
 import pytest
 
-from app.core.config import settings
+from app.core.config import Settings, settings
 from app.core.security import (
     create_access_token,
     decode_access_token,
@@ -49,3 +49,31 @@ def test_decode_invalid_token_raises_error() -> None:
     )
     with pytest.raises(jwt.InvalidTokenError):
         decode_access_token(invalid_token)
+
+
+def test_production_settings_reject_default_or_short_jwt_secret() -> None:
+    with pytest.raises(ValueError, match="JWT_SECRET_KEY"):
+        Settings(environment="production")
+
+    with pytest.raises(ValueError, match="JWT_SECRET_KEY"):
+        Settings(environment="production", jwt_secret_key="too-short")
+
+    prod = Settings(
+        environment="production",
+        jwt_secret_key="a-very-strong-random-production-secret-key-at-least-32-chars",
+    )
+    assert prod.environment == "production"
+
+
+def test_decode_rejects_unexpected_or_none_algorithm() -> None:
+    wrong_alg = jwt.encode(
+        {"sub": "user-uuid-123", "exp": 9999999999},
+        settings.jwt_secret_key,
+        algorithm="HS512",
+    )
+    with pytest.raises(jwt.InvalidTokenError):
+        decode_access_token(wrong_alg)
+
+    none_alg = jwt.encode({"sub": "user-uuid-123", "exp": 9999999999}, None, algorithm="none")
+    with pytest.raises(jwt.InvalidTokenError):
+        decode_access_token(none_alg)

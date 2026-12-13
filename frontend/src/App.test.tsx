@@ -9,6 +9,6 @@ describe("App", () => {
         <App />
       </MemoryRouter>
     );
-    expect(screen.getByText("EventHub")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "EventHub" })).toBeInTheDocument();
   });
 });

@@ -71,19 +71,19 @@ export function BookingModal({ event, onClose, onSuccess }: BookingModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D0D0C]/45 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-        <h2 id="booking-modal-title" className="text-xl font-bold text-slate-900">
+      <div className="w-full max-w-md rounded-2xl border border-[#0D0D0C]/12 bg-[#FBF6EF] p-6 shadow-xl">
+        <h2 id="booking-modal-title" className="text-xl font-semibold tracking-tight text-[#0D0D0C]">
           Book tickets: {event.name}
         </h2>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-[#0D0D0C]/65">
           {event.venue} &middot; {formatDateTime(event.event_datetime)}
         </p>
-        <p className="mt-1 text-sm font-medium text-emerald-700">
+        <p className="mt-1 text-sm font-medium text-[#1D4428]">
           {event.available_seats} seats available at {formatCurrency(event.ticket_price)} each
         </p>
 
@@ -95,7 +95,7 @@ export function BookingModal({ event, onClose, onSuccess }: BookingModalProps) {
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
           <div>
-            <label htmlFor="ticket_quantity" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="ticket_quantity" className="block text-sm font-medium text-[#0D0D0C]">
               Number of tickets
             </label>
             <input
@@ -105,13 +105,13 @@ export function BookingModal({ event, onClose, onSuccess }: BookingModalProps) {
               step={1}
               value={ticketsInput}
               onChange={(e) => setTicketsInput(e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-[7px] border border-[#0D0D0C]/20 bg-white px-3 py-2 text-sm shadow-xs focus:border-[#0D0D0C] focus:outline-none focus:ring-2 focus:ring-[#0D0D0C]"
             />
           </div>
 
-          <div className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3 text-sm">
-            <span className="font-medium text-slate-600">Estimated total</span>
-            <span className="text-base font-bold text-slate-900">
+          <div className="flex items-center justify-between rounded-xl border border-[#0D0D0C]/10 bg-white px-4 py-3 text-sm">
+            <span className="font-medium text-[#0D0D0C]/65">Estimated total</span>
+            <span className="text-base font-semibold text-[#0D0D0C]">
               {formatCurrency(estimatedTotal)}
             </span>
           </div>
@@ -121,14 +121,14 @@ export function BookingModal({ event, onClose, onSuccess }: BookingModalProps) {
               type="button"
               disabled={isSubmitting}
               onClick={onClose}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="rounded-[7px] border-[1.4px] border-[#0D0D0C]/25 bg-white px-4 py-2 text-sm font-medium text-[#0D0D0C] hover:border-[#0D0D0C] focus:outline-none focus:ring-2 focus:ring-[#0D0D0C]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50"
+              className="rounded-[7px] bg-[#0D0D0C] px-4 py-2 text-sm font-semibold text-[#FBF6EF] hover:bg-[#0D0D0C]/85 focus:outline-none focus:ring-2 focus:ring-[#0D0D0C] focus:ring-offset-2 disabled:opacity-50"
             >
               {isSubmitting ? "Booking..." : "Confirm booking"}
             </button>

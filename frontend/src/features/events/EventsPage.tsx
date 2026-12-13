@@ -7,6 +7,7 @@ import type { BookingResponse, EventItem } from "../../types/api";
 import { formatCurrency } from "../../utils/format";
 import { BookingModal } from "./BookingModal";
 import { EventCard } from "./EventCard";
+import { VelaHero } from "./VelaHero";
 
 const PAGE_SIZE = 12;
 
@@ -108,6 +109,11 @@ export function EventsPage() {
     void fetchEvents();
   }, [fetchEvents]);
 
+  const totalOpenSeats = useMemo(
+    () => events.reduce((acc, ev) => acc + Math.max(0, ev.available_seats), 0),
+    [events]
+  );
+
   const updateFilter = (field: keyof FilterState, value: string) => {
     setPage(0);
     setFilters((prev) => ({ ...prev, [field]: value }));
@@ -130,14 +136,16 @@ export function EventsPage() {
   };
 
   return (
-    <section className="space-y-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <section className="space-y-8">
+      <VelaHero eventCount={events.length} availableSeatsCount={totalOpenSeats} />
+
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#0D0D0C] sm:text-3xl">
             Discover Events
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Browse upcoming live experiences and reserve your seats.
+          <p className="mt-1 text-sm text-[#0D0D0C]/56">
+            Filter by venue, category, date range, or price and reserve seats instantly.
           </p>
         </div>
       </div>
@@ -150,10 +158,10 @@ export function EventsPage() {
         />
       )}
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="rounded-2xl border border-[#0D0D0C]/10 bg-white/80 p-5 shadow-xs">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label htmlFor="filter_name" className="block text-xs font-medium text-slate-700">
+            <label htmlFor="filter_name" className="block text-xs font-medium text-[#0D0D0C]/70">
               Search by name
             </label>
             <input
@@ -162,12 +170,12 @@ export function EventsPage() {
               value={filters.name}
               onChange={(e) => updateFilter("name", e.target.value)}
               placeholder="e.g. Summit, Jazz"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-[7px] border border-[#0D0D0C]/20 bg-white px-3 py-2 text-sm focus:border-[#0D0D0C] focus:outline-none focus:ring-2 focus:ring-[#0D0D0C]"
             />
           </div>
 
           <div>
-            <label htmlFor="filter_venue" className="block text-xs font-medium text-slate-700">
+            <label htmlFor="filter_venue" className="block text-xs font-medium text-[#0D0D0C]/70">
               Venue
             </label>
             <input
@@ -176,12 +184,12 @@ export function EventsPage() {
               value={filters.venue}
               onChange={(e) => updateFilter("venue", e.target.value)}
               placeholder="e.g. Main Hall"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-[7px] border border-[#0D0D0C]/20 bg-white px-3 py-2 text-sm focus:border-[#0D0D0C] focus:outline-none focus:ring-2 focus:ring-[#0D0D0C]"
             />
           </div>
 
           <div>
-            <label htmlFor="filter_category" className="block text-xs font-medium text-slate-700">
+            <label htmlFor="filter_category" className="block text-xs font-medium text-[#0D0D0C]/70">
               Category
             </label>
             <input
@@ -190,13 +198,13 @@ export function EventsPage() {
               value={filters.category}
               onChange={(e) => updateFilter("category", e.target.value)}
               placeholder="e.g. Music, Technology"
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-[7px] border border-[#0D0D0C]/20 bg-white px-3 py-2 text-sm focus:border-[#0D0D0C] focus:outline-none focus:ring-2 focus:ring-[#0D0D0C]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label htmlFor="filter_min_price" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="filter_min_price" className="block text-xs font-medium text-[#0D0D0C]/70">
                 Min price
               </label>
               <input
@@ -207,11 +215,11 @@ export function EventsPage() {
                 value={filters.minPrice}
                 onChange={(e) => updateFilter("minPrice", e.target.value)}
                 placeholder="0.00"
-                className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="mt-1 block w-full rounded-[7px] border border-[#0D0D0C]/20 bg-white px-3 py-2 text-sm focus:border-[#0D0D0C] focus:outline-none focus:ring-2 focus:ring-[#0D0D0C]"
               />
             </div>
             <div>
-              <label htmlFor="filter_max_price" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="filter_max_price" className="block text-xs font-medium text-[#0D0D0C]/70">
                 Max price
               </label>
               <input
@@ -222,13 +230,13 @@ export function EventsPage() {
                 value={filters.maxPrice}
                 onChange={(e) => updateFilter("maxPrice", e.target.value)}
                 placeholder="500.00"
-                className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="mt-1 block w-full rounded-[7px] border border-[#0D0D0C]/20 bg-white px-3 py-2 text-sm focus:border-[#0D0D0C] focus:outline-none focus:ring-2 focus:ring-[#0D0D0C]"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="filter_date_from" className="block text-xs font-medium text-slate-700">
+            <label htmlFor="filter_date_from" className="block text-xs font-medium text-[#0D0D0C]/70">
               From date
             </label>
             <input
@@ -236,12 +244,12 @@ export function EventsPage() {
               type="datetime-local"
               value={filters.dateFrom}
               onChange={(e) => updateFilter("dateFrom", e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-[7px] border border-[#0D0D0C]/20 bg-white px-3 py-2 text-sm focus:border-[#0D0D0C] focus:outline-none focus:ring-2 focus:ring-[#0D0D0C]"
             />
           </div>
 
           <div>
-            <label htmlFor="filter_date_to" className="block text-xs font-medium text-slate-700">
+            <label htmlFor="filter_date_to" className="block text-xs font-medium text-[#0D0D0C]/70">
               To date
             </label>
             <input
@@ -249,7 +257,7 @@ export function EventsPage() {
               type="datetime-local"
               value={filters.dateTo}
               onChange={(e) => updateFilter("dateTo", e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-[7px] border border-[#0D0D0C]/20 bg-white px-3 py-2 text-sm focus:border-[#0D0D0C] focus:outline-none focus:ring-2 focus:ring-[#0D0D0C]"
             />
           </div>
 
@@ -257,7 +265,7 @@ export function EventsPage() {
             <button
               type="button"
               onClick={handleClearFilters}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="rounded-[7px] border-[1.4px] border-[#0D0D0C]/25 bg-white px-4 py-2 text-sm font-medium text-[#0D0D0C] transition-colors hover:border-[#0D0D0C] focus:outline-none focus:ring-2 focus:ring-[#0D0D0C]"
             >
               Clear filters
             </button>
@@ -268,15 +276,15 @@ export function EventsPage() {
       {error && <Alert variant="error" message={error} onDismiss={() => setError(null)} />}
 
       {isLoading ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-600">
+        <div className="rounded-2xl border border-[#0D0D0C]/10 bg-white/80 p-12 text-center text-sm text-[#0D0D0C]/60">
           Loading events...
         </div>
       ) : events.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <p className="text-base font-medium text-slate-900">
+        <div className="rounded-2xl border border-dashed border-[#0D0D0C]/20 bg-white/60 p-12 text-center">
+          <p className="text-base font-medium text-[#0D0D0C]">
             {hasActiveFilters ? "No events match your filters." : "No events available right now."}
           </p>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[#0D0D0C]/56">
             {hasActiveFilters
               ? "Try adjusting or clearing your search criteria."
               : "Check back later for newly scheduled events."}
@@ -290,21 +298,21 @@ export function EventsPage() {
         </div>
       )}
 
-      <div className="flex items-center justify-between border-t border-slate-200 pt-4">
+      <div className="flex items-center justify-between border-t border-[#0D0D0C]/10 pt-4">
         <button
           type="button"
           disabled={page === 0 || isLoading}
           onClick={() => setPage((p) => Math.max(0, p - 1))}
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-[7px] border-[1.4px] border-[#0D0D0C]/25 bg-white px-4 py-2 text-sm font-medium text-[#0D0D0C] hover:border-[#0D0D0C] disabled:cursor-not-allowed disabled:opacity-40"
         >
           Previous
         </button>
-        <span className="text-sm text-slate-600">Page {page + 1}</span>
+        <span className="text-sm text-[#0D0D0C]/60">Page {page + 1}</span>
         <button
           type="button"
           disabled={events.length < PAGE_SIZE || isLoading}
           onClick={() => setPage((p) => p + 1)}
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-[7px] border-[1.4px] border-[#0D0D0C]/25 bg-white px-4 py-2 text-sm font-medium text-[#0D0D0C] hover:border-[#0D0D0C] disabled:cursor-not-allowed disabled:opacity-40"
         >
           Next
         </button>

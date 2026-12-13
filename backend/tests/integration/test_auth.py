@@ -168,6 +168,13 @@ def test_auth_dependencies_reject_missing_invalid_and_expired_tokens(
     # Missing token
     assert dep_client.get("/protected").status_code == 401
 
+    # Malformed Authorization headers
+    assert (
+        dep_client.get("/protected", headers={"Authorization": "Token some.jwt.here"}).status_code
+        == 401
+    )
+    assert dep_client.get("/protected", headers={"Authorization": "Bearer "}).status_code == 401
+
     # Invalid token
     assert (
         dep_client.get(

@@ -1,16 +1,22 @@
-# Incubyte Event Ticket Booking System
+# Incubyte Event Ticket Booking System (EventHub)
 
-Full-stack Event Ticket Booking System built for the Incubyte Software Craftsperson Apprenticeship assessment using **FastAPI**, **PostgreSQL**, **SQLAlchemy 2.0**, **Alembic**, **React**, **TypeScript**, **Vite**, and **Tailwind CSS**, following **Test-Driven Development (TDD)**.
+Full-stack Event Ticket Booking System built for the **Incubyte Software Craftsperson Apprenticeship** assessment using **FastAPI**, **PostgreSQL**, **SQLAlchemy 2.0**, **Alembic**, **React**, **TypeScript**, **Vite**, and **Tailwind CSS**, developed with **Test-Driven Development (TDD)**.
 
 ---
 
-## Features
+## Problem Statement
 
-- **Authentication & RBAC**: User registration, JWT login, role-based access control (`user` / `admin`), protected SPA routes, and automatic session cleanup on expired tokens.
-- **Event Discovery & Search**: Paginated event listing, debounced multi-criteria search (`name`, `venue`, `category`, date range, price range), and range validation.
-- **Atomic Ticket Booking**: Server-side `Decimal` pricing, seat availability validation, and PostgreSQL row-level locking (`SELECT ... FOR UPDATE`) to prevent overselling under concurrent requests.
-- **Booking History & Cancellation**: User-isolated booking history (newest first, preserving historical `total_price`), pre-event cancellation with confirmation dialog, and atomic seat restoration.
-- **Admin Event Management**: Create, update, delete (blocked when bookings exist), and add seats to events.
+Event ticketing platforms must handle concurrent seat reservations without overselling, preserve historical booking prices even if ticket prices change later, enforce strict role-based access control between attendees and organizers, and provide a responsive, intuitive discovery and booking experience.
+
+---
+
+## Key Features
+
+- **Home & Event Discovery**: Vela-inspired warm editorial interface with cycling pastel hero, debounced multi-criteria search (`name`, `venue`, `category`, date range, price range), and pagination.
+- **Authentication & RBAC**: User registration (`user` role enforced), JWT login, protected SPA routes, and admin-only event management.
+- **Atomic Ticket Booking**: Server-side `Decimal` price calculation, strict integer validation, and PostgreSQL row-level locking (`SELECT ... FOR UPDATE`) to prevent overselling under concurrent requests.
+- **Booking History & Cancellation**: User-isolated booking history (newest first, preserving stored `total_price`), pre-event cancellation with confirmation dialog, and atomic seat restoration.
+- **Admin Event Management**: Create, update, delete (blocked when bookings exist to preserve history), and add seats to events.
 
 ---
 
@@ -18,13 +24,41 @@ Full-stack Event Ticket Booking System built for the Incubyte Software Craftsper
 
 - **Backend**: Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL 16, PyJWT, `pwdlib[bcrypt]`, Pytest, Ruff
 - **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4, React Router, Vitest, React Testing Library
-- **Architecture**: Layered backend (`API → Schema → Service → Repository → Model`) and feature-based frontend (`api/`, `context/`, `components/`, `features/`).
+- **Architecture**: Layered backend (`API → Schema → Service → Repository → Model`) and feature-sliced frontend (`api/`, `context/`, `components/`, `features/`).
 
-Detailed documentation:
+Technical documentation:
 - [Architecture Overview](docs/ARCHITECTURE.md)
 - [API Reference](docs/API.md)
-- [Testing Guide](docs/TESTING.md)
-- [Security Notes](docs/SECURITY.md)
+- [Testing Guide & Report](docs/TEST_REPORT.md)
+- [Requirements Verification](docs/REQUIREMENTS_VERIFICATION.md)
+- [Security Audit](docs/SECURITY_AUDIT.md)
+- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Final Submission Checklist](docs/FINAL_SUBMISSION_CHECKLIST.md)
+
+---
+
+## Application Screenshots
+
+### Homepage & Event Discovery
+![Home Hero](screenshots/home.png)
+![Home Platform Features](screenshots/home-2.png)
+![Event Page](screenshots/event-page.png)
+![Events Discovery](screenshots/events.png)
+![Events Filtered View](screenshots/events-2.png)
+
+### Authentication
+![Register](screenshots/register.png)
+![Sign In](screenshots/sign-in.png)
+
+### Ticket Booking
+![Book Ticket Modal](screenshots/book-ticket.png)
+
+### User Bookings
+![My Bookings](screenshots/my-bookings.png)
+
+### Admin Functionality
+![Admin Dashboard](screenshots/admin.png)
+![Admin Create Event](screenshots/admin-add-event.png)
 
 ---
 
@@ -32,11 +66,11 @@ Detailed documentation:
 
 - Python 3.12+
 - Node.js 20+ and npm
-- Docker & Docker Compose (for PostgreSQL)
+- Docker & Docker Compose
 
 ---
 
-## Local Setup
+## Installation & Local Setup
 
 ### 1. Start PostgreSQL
 
@@ -44,7 +78,7 @@ Detailed documentation:
 docker compose up -d postgres
 ```
 
-This starts PostgreSQL 16 on `localhost:5432` and initializes both `event_booking` (development) and `event_booking_test` (test) databases via [init-test-db.sql](docker/postgres/init-test-db.sql).
+Initializes both `event_booking` (development) and `event_booking_test` (test) databases via [init-test-db.sql](docker/postgres/init-test-db.sql).
 
 ### 2. Backend Setup & Migrations
 
@@ -56,7 +90,7 @@ python -m venv .venv
 .\.venv\Scripts\alembic.exe upgrade head
 ```
 
-Start the backend API server:
+Start the FastAPI backend:
 
 ```bash
 .\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
@@ -75,9 +109,20 @@ npm run dev
 
 Frontend app: `http://localhost:5173`
 
-### 4. Admin Account Provisioning
+### 4. Demo Data & Accounts (Optional)
 
-Public registration (`POST /api/auth/register`) always creates a standard `user` account. To promote an existing registered user to `admin` in local development:
+Seed idempotent sample users, 6 upcoming events, and sample bookings:
+
+```bash
+cd backend
+.\.venv\Scripts\python.exe -m app.db.seed
+```
+
+Seeded local test credentials:
+- **Standard user**: `user@example.com` / `UserPass123!`
+- **Admin user**: `admin@example.com` / `AdminPass123!`
+
+To promote any registered user to `admin` manually:
 
 ```bash
 docker exec incubyte_event_booking_db psql -U postgres -d event_booking -c "UPDATE users SET role = 'admin' WHERE email = '<admin-email>';"
@@ -85,7 +130,18 @@ docker exec incubyte_event_booking_db psql -U postgres -d event_booking -c "UPDA
 
 ---
 
-## Running Tests
+## API Documentation
+
+See [docs/API.md](docs/API.md) for full request/response contracts:
+- `POST /api/auth/register`, `POST /api/auth/login`
+- `GET /api/events`, `GET /api/events/search`, `POST /api/events`, `PUT /api/events/{event_id}`, `DELETE /api/events/{event_id}`
+- `POST /api/events/{event_id}/book`, `POST /api/events/{event_id}/add-seats`
+- `GET /api/bookings/me`, `POST /api/bookings/{booking_id}/cancel`
+- `GET /api/health`
+
+---
+
+## Testing Instructions
 
 ### Backend (`pytest` + `ruff`)
 
@@ -107,31 +163,31 @@ npm run build
 
 ---
 
-## Screenshots
+## Security Considerations & Known Limitations
 
-*Screenshots are pending manual capture from the running application:*
-- `[ ]` Login & Registration screens
-- `[ ]` Event Discovery & Search filters
-- `[ ]` Ticket Booking modal
-- `[ ]` My Bookings & Cancellation dialog
-- `[ ]` Admin Event Management dashboard
+- **Production Secret Guard**: `backend/app/core/config.py` rejects the default or short (< 32 chars) `JWT_SECRET_KEY` when `ENVIRONMENT=production`.
+- **Browser Token Storage**: The SPA stores JWTs in `localStorage` for refresh persistence; this does not protect against XSS and is mitigated by React's automatic JSX escaping (no `dangerouslySetInnerHTML`).
+- **Rate Limiting**: Not yet configured at the application layer for `/api/auth/*` (recommended via reverse proxy / edge in production).
+- See [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) for the full audit.
 
 ---
 
-## Known Limitations
+## Future Improvements
 
-- Frontend `localStorage` JWT persistence does not protect against XSS (see [docs/SECURITY.md](docs/SECURITY.md)).
-- `JWT_SECRET_KEY` in `backend/app/core/config.py` has a development fallback and must be overridden via environment variables in production.
-- Visual browser responsiveness was implemented via Tailwind CSS breakpoints but has not yet been manually inspected in a live browser.
+- Migrate JWT transport to `HttpOnly; Secure; SameSite=Lax` cookies.
+- Add rate limiting on authentication endpoints.
+- Add automated Playwright end-to-end browser tests in CI.
 
 ---
 
 ## My AI Usage
 
-- **Tools Used**: Antigravity AI coding assistant (Gemini).
+- **AI Tools Used**: Antigravity AI coding assistant (Gemini).
 - **How AI Assisted**:
-  - Designed the monorepo layered architecture, PostgreSQL schema/constraints, and TDD implementation plan across Phases 1–7.
-  - Drafted unit, integration, and PostgreSQL concurrency tests (Red → Green → Refactor) alongside FastAPI and React/TypeScript implementations.
-  - Generated project documentation (`README.md`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/TESTING.md`, `docs/SECURITY.md`).
-- **Verification & Ownership**: All generated code, database migrations, concurrency behavior, and tests were reviewed and executed locally against PostgreSQL, Pytest, Ruff, Vitest, TypeScript, and Vite.
-- **Prompt Histories**: Unedited AI conversation transcripts for each development session should be exported to `prompts/` prior to final submission.
+  - Helped scaffold the monorepo layered architecture, SQLAlchemy 2.0 models, Alembic migrations, and FastAPI endpoints following TDD.
+  - Assisted in writing Pytest unit, integration, and multi-threaded PostgreSQL concurrency tests, as well as Vitest + React Testing Library frontend tests.
+  - Assisted in implementing the Vela-inspired React + Tailwind CSS frontend redesign and technical documentation.
+- **Engineering Decisions & Verification**:
+  - Architectural boundaries, exact assessment field/endpoint requirements, `SELECT ... FOR UPDATE` locking strategy, and UI direction were reviewed and directed by me.
+  - Every generated change was validated locally by running `pytest` against PostgreSQL, `ruff`, `vitest`, `tsc --noEmit`, `vite build`, and live full-stack testing (including capturing the screenshots in `screenshots/`).
+- **Prompt Histories**: Unedited AI conversation histories and share links are stored in [prompts/](prompts/README.md) (`prompts/chatgpt/share-links.md` and `prompts/antigravity/session-13c72975.jsonl`).
