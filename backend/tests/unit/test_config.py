@@ -69,3 +69,21 @@ def test_create_db_engine_uses_null_pool_in_production(
     finally:
         prod_engine.dispose()
         dev_engine.dispose()
+
+
+def test_cors_origins_accepts_comma_separated_and_json_formats(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(
+        "CORS_ORIGINS",
+        "https://event-booking.vedaangsharma.in, http://localhost:5173",
+    )
+    s_csv = Settings(_env_file=None)
+    assert s_csv.cors_origins == [
+        "https://event-booking.vedaangsharma.in",
+        "http://localhost:5173",
+    ]
+
+    monkeypatch.setenv("CORS_ORIGINS", '["https://app.example.com"]')
+    s_json = Settings(_env_file=None)
+    assert s_json.cors_origins == ["https://app.example.com"]
