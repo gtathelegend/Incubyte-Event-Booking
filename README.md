@@ -1,5 +1,7 @@
 # Incubyte Event Ticket Booking System (EventHub)
 
+[![CI](https://github.com/gtathelegend/Incubyte-Event-Booking/actions/workflows/ci.yml/badge.svg)](https://github.com/gtathelegend/Incubyte-Event-Booking/actions/workflows/ci.yml)
+
 Full-stack Event Ticket Booking System built for the **Incubyte Software Craftsperson Apprenticeship** assessment using **FastAPI**, **PostgreSQL**, **SQLAlchemy 2.0**, **Alembic**, **React**, **TypeScript**, **Vite**, and **Tailwind CSS**, developed with **Test-Driven Development (TDD)**.
 
 ---
@@ -160,6 +162,12 @@ npm test
 npx tsc --noEmit
 npm run build
 ```
+
+### Continuous Integration (GitHub Actions)
+
+Every push and pull request targeting `main` runs [.github/workflows/ci.yml](.github/workflows/ci.yml) with two parallel jobs:
+- **Backend (`backend`)**: Starts PostgreSQL 16, creates `event_booking_test`, runs `alembic upgrade head` / `alembic check`, runs `ruff check` & `ruff format --check`, and executes the full `pytest` suite.
+- **Frontend (`frontend`)**: Installs locked dependencies (`npm ci`), runs `npm test` (Vitest), `npx tsc --noEmit`, and `npm run build` (Vite).
 
 ---
 

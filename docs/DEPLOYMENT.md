@@ -42,3 +42,15 @@ Target architecture: **Vercel** (Frontend) + **Render** (FastAPI Backend) + **Ma
 - **Environment Variable**:
   - `VITE_API_BASE_URL=https://<your-render-backend>.onrender.com/api`
 - **SPA Routing**: Add a `vercel.json` rewrite (`/(.*) -> /index.html`) if deep-linking directly to `/events`, `/bookings`, or `/admin`.
+
+## 4. Automated CD Configuration (Pending Provider Secrets)
+
+Continuous Integration (`.github/workflows/ci.yml`) runs automatically on pushes and pull requests to `main`. Automated Continuous Deployment (CD) is **not** enabled yet because hosting provider credentials are not configured in GitHub Secrets.
+
+To enable automated deployment after CI passes on `main`:
+
+1. **Render (Backend)**:
+   - Create a Render Web Service and add its Deploy Hook URL as GitHub repository secret `RENDER_DEPLOY_HOOK_URL`.
+2. **Vercel (Frontend)**:
+   - Add `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` to GitHub repository secrets.
+3. Add a `deploy` job in `.github/workflows/ci.yml` with `needs: [backend, frontend]` and `if: github.ref == 'refs/heads/main' && github.event_name == 'push'`.
