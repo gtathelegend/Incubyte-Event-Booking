@@ -1,14 +1,23 @@
-from pydantic import model_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _DEFAULT_DEV_JWT_SECRET = "change-me-in-production-use-a-long-random-secret"
+
+
+def _normalize_postgres_url(value: str) -> str:
+    """Normalize postgres:// and postgresql:// URLs to use the psycopg v3 driver."""
+    if value.startswith("postgres://"):
+        return f"postgresql+psycopg://{value.removeprefix('postgres://')}"
+    if value.startswith("postgresql://"):
+        return f"postgresql+psycopg://{value.removeprefix('postgresql://')}"
+    return value
 
 
 class Settings(BaseSettings):
     """Application configuration loaded from environment variables."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=("../.env", ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -20,6 +29,7 @@ class Settings(BaseSettings):
     database_url: str = (
         "postgresql+psycopg://postgres:postgres_password@localhost:5432/event_booking"
     )
+    direct_database_url: str | None = None
     test_database_url: str = (
         "postgresql+psycopg://postgres:postgres_password@localhost:5432/event_booking_test"
     )
@@ -29,6 +39,20 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60
 
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+
+    @field_validator("database_url", "direct_database_url", "test_database_url", mode="before")
+    @classmethod
+    def normalize_database_urls(cls, value: object) -> object:
+        """Ensure PostgreSQL URLs use the psycopg v3 dialect."""
+        if isinstance(value, str):
+            stripped = value.strip()
+            return _normalize_postgres_url(stripped) if stripped else None
+        return value
+
+    @property
+    def migration_database_url(self) -> str:
+        """Return the direct (unpooled) URL for Alembic when configured, else database_url."""
+        return self.direct_database_url or self.database_url
 
     @model_validator(mode="after")
     def validate_production_secret(self) -> "Settings":
