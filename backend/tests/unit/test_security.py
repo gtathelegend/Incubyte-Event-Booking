@@ -51,14 +51,18 @@ def test_decode_invalid_token_raises_error() -> None:
         decode_access_token(invalid_token)
 
 
-def test_production_settings_reject_default_or_short_jwt_secret() -> None:
+def test_production_settings_reject_default_or_short_jwt_secret(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
     with pytest.raises(ValueError, match="JWT_SECRET_KEY"):
-        Settings(environment="production")
+        Settings(_env_file=None, environment="production")
 
     with pytest.raises(ValueError, match="JWT_SECRET_KEY"):
-        Settings(environment="production", jwt_secret_key="too-short")
+        Settings(_env_file=None, environment="production", jwt_secret_key="too-short")
 
     prod = Settings(
+        _env_file=None,
         environment="production",
         jwt_secret_key="a-very-strong-random-production-secret-key-at-least-32-chars",
     )
