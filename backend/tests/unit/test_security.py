@@ -65,6 +65,7 @@ def test_production_settings_reject_default_or_short_jwt_secret(
         _env_file=None,
         environment="production",
         jwt_secret_key="a-very-strong-random-production-secret-key-at-least-32-chars",
+        database_url="postgresql+psycopg://user:pw@ep-demo-pooler.neon.tech/neondb?sslmode=require",
     )
     assert prod.environment == "production"
 

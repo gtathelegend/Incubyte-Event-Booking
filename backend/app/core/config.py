@@ -1,10 +1,12 @@
 import json
 from typing import Annotated
+from urllib.parse import urlparse
 
-from pydantic import field_validator, model_validator
+from pydantic import ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 _DEFAULT_DEV_JWT_SECRET = "change-me-in-production-use-a-long-random-secret"
+_LOCAL_DB_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0"}
 
 
 def _normalize_postgres_url(value: str) -> str:
@@ -14,6 +16,22 @@ def _normalize_postgres_url(value: str) -> str:
     if value.startswith("postgresql://"):
         return f"postgresql+psycopg://{value.removeprefix('postgresql://')}"
     return value
+
+
+def _validate_production_db_url(url: str, var_name: str) -> None:
+    """Ensure a production database URL is a non-local PostgreSQL URL without leaking it."""
+    if not url:
+        raise ValueError(f"{var_name} must be set when running in production.")
+
+    parsed = urlparse(url)
+    if parsed.scheme != "postgresql+psycopg":
+        raise ValueError(f"{var_name} must use a valid PostgreSQL scheme in production.")
+
+    host = (parsed.hostname or "").lower()
+    if not host or host in _LOCAL_DB_HOSTS:
+        raise ValueError(
+            f"{var_name} must point to a remote database host (not localhost) in production."
+        )
 
 
 class Settings(BaseSettings):
@@ -61,11 +79,13 @@ class Settings(BaseSettings):
 
     @field_validator("database_url", "direct_database_url", "test_database_url", mode="before")
     @classmethod
-    def normalize_database_urls(cls, value: object) -> object:
+    def normalize_database_urls(cls, value: object, info: ValidationInfo) -> object:
         """Ensure PostgreSQL URLs use the psycopg v3 dialect."""
         if isinstance(value, str):
             stripped = value.strip()
-            return _normalize_postgres_url(stripped) if stripped else None
+            if not stripped and info.field_name == "direct_database_url":
+                return None
+            return _normalize_postgres_url(stripped)
         return value
 
     @property
@@ -74,14 +94,16 @@ class Settings(BaseSettings):
         return self.direct_database_url or self.database_url
 
     @model_validator(mode="after")
-    def validate_production_secret(self) -> "Settings":
-        """Reject insecure default or short JWT secrets when running in production."""
-        if self.environment.lower() == "production" and (
-            self.jwt_secret_key == _DEFAULT_DEV_JWT_SECRET or len(self.jwt_secret_key) < 32
-        ):
-            raise ValueError(
-                "JWT_SECRET_KEY must be set to a strong secret (>= 32 chars) in production."
-            )
+    def validate_production_settings(self) -> "Settings":
+        """Reject insecure JWT secrets and local/empty database URLs in production."""
+        if self.environment.lower() == "production":
+            if self.jwt_secret_key == _DEFAULT_DEV_JWT_SECRET or len(self.jwt_secret_key) < 32:
+                raise ValueError(
+                    "JWT_SECRET_KEY must be set to a strong secret (>= 32 chars) in production."
+                )
+            _validate_production_db_url(self.database_url, "DATABASE_URL")
+            if self.direct_database_url is not None:
+                _validate_production_db_url(self.direct_database_url, "DIRECT_DATABASE_URL")
         return self
 
 
